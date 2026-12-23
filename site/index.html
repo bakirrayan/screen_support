@@ -67,9 +67,9 @@
         <fieldset class="joints">
           <legend>Joints <span class="hint">mirrored left and right</span></legend>
           <label><span>Arm swing at the mast</span><output data-for="swing">0°</output><input type="range" data-joint="swing" min="-60" max="60" step="1" value="0"></label>
-          <label><span>Elbow</span><output data-for="elbow">0°</output><input type="range" data-joint="elbow" min="-150" max="150" step="1" value="0"></label>
-          <label><span>Head turn</span><output data-for="head">0°</output><input type="range" data-joint="head" min="-90" max="90" step="1" value="0"></label>
-          <label><span>Tilt</span><output data-for="tilt">0°</output><input type="range" data-joint="tilt" min="-15" max="20" step="1" value="0"></label>
+          <label><span>Elbow</span><output data-for="elbow">0°</output><input type="range" data-joint="elbow" min="-115" max="115" step="1" value="0"></label>
+          <label><span>Head turn</span><output data-for="head">0°</output><input type="range" data-joint="head" min="-90" max="25" step="1" value="0"></label>
+          <label><span>Tilt</span><output data-for="tilt">0°</output><input type="range" data-joint="tilt" min="-20" max="20" step="1" value="0"></label>
           <label><span>Rotation to portrait</span><output data-for="rot">0°</output><input type="range" data-joint="rot" min="0" max="90" step="1" value="0"></label>
         </fieldset>
 
@@ -105,17 +105,17 @@
     <div class="wrap">
       <h2>What it is</h2>
       <div class="specs-grid">
-        <p class="lede">A mast clamped to the desk carries two folding arms and a short centre arm. Each screen sits on a VESA head that turns, tilts and rotates to portrait, and lifts off a quick-release hook. Steel parts are laser-cut, bent and welded; bushings, washers and caps are 3D-printed.</p>
+        <p class="lede">A mast clamped to the desk carries two folding arms and a short centre arm. Each screen sits on a VESA head that turns, tilts and rotates to portrait, and lifts off a quick-release hook. Steel parts are laser-cut, bent and welded; friction pads, knobs and caps are 3D-printed.</p>
         <table class="titleblock">
           <caption>Key figures from the CAD model and load sheet</caption>
           <tbody>
-            <tr><th scope="row">Screens</th><td>3 × 32", VESA 100 (75 with four extra holes)</td></tr>
+            <tr><th scope="row">Screens</th><td>3 × 32", VESA 100 only</td></tr>
             <tr><th scope="row">Max screen mass</th><td>9 kg each</td></tr>
             <tr><th scope="row">Mounting</th><td>Desk clamp 10–85 mm, or Ø12 grommet</td></tr>
             <tr><th scope="row">Reach</th><td>765 mm from mast to each outer head</td></tr>
             <tr><th scope="row">Assembly</th><td>16 parts, 14 joints, 4 configurations</td></tr>
-            <tr><th scope="row">Pivots</th><td>M8, tightened to 6–8 N·m with nylon friction pads</td></tr>
-            <tr><th scope="row">Mast stress, worst case</th><td>≈ 22 MPa on S235, safety factor ≈ 10</td></tr>
+            <tr><th scope="row">Pivots</th><td>M8, in steel sleeves, tightened to 6–8 N·m on plastic friction pads</td></tr>
+            <tr><th scope="row">Safety factor</th><td>≈ 3.4 with one side screen loaded, ≈ 1.5 with both side arms straight forward (hand calculation, 9 kg screens)</td></tr>
             <tr><th scope="row">Finish</th><td>Powder coat RAL 9016 traffic white</td></tr>
           </tbody>
         </table>
@@ -149,9 +149,9 @@
   <section id="build" class="build">
     <div class="wrap">
       <h2>Build files</h2>
-      <p class="intro">Everything a workshop needs. The drawings and sheets are in French, the shop language. Steel parts are numbered A01–A16, laser profiles T01–T14 and printed parts P01–P13. The suffix <code>_x4</code> in a file name is the quantity to make.</p>
+      <p class="intro">Everything a workshop needs. The drawings and sheets are in French, the shop language. These are the version 2 files, which replace the first release. Steel parts are numbered A01–A16, laser profiles T01–T14 and small parts P01–P13 (P01 and P05 are steel, the rest are printed). The suffix <code>_x4</code> in a file name is the quantity to make.</p>
       <div id="files" class="files">
-        <p class="files-empty">The file list is built when the site is deployed. Run <code>tools/build-site.sh</code> to preview it locally.</p>
+        <p class="files-empty">The file list is built when the site is deployed. Run <code>node tools/build-site.mjs</code> to preview it locally.</p>
       </div>
     </div>
   </section>
@@ -161,12 +161,13 @@
       <h2>Before you build</h2>
       <ol>
         <li><b>Pick the mounting.</b> Clamp for desks 10–85 mm thick, or grommet through a Ø12 hole with plate A15. The Ø10.5 hole in A01 is only for the grommet.</li>
-        <li><b>Tap the thumbscrew thread.</b> Tap M6 in A13; A12 keeps its Ø6.5 clearance hole.</li>
-        <li><b>Retain the rotation pin.</b> Add a DIN 6799 circlip groove on the Ø8 pin, or an M5 screw in its end. Neither is modelled.</li>
-        <li><b>VESA 75 screens</b> need four Ø5.5 holes on a 75 mm square in A12.</li>
-        <li><b>Set the pivot friction.</b> Tighten the M8 pivots to 6–8 N·m, until each arm holds its screen. Nylon washers and pads wear and are replaceable.</li>
-        <li><b>Leave room behind the desk.</b> In two-screen mode the screens move 90 mm forward and the elbows go about 210 mm behind the desk edge.</li>
-        <li><b>Check the load.</b> One 9 kg screen at 765 mm stresses the mast to about 22 MPa. The <i>Charge</i> sheet in the bill of materials has the calculation.</li>
+        <li><b>Use version 2 only.</b> The first release could not be assembled: the clamp jaws overlapped and nothing held the screen on its pin. If you downloaded it, discard its drawings and laser files.</li>
+        <li><b>Test one of each joint first.</b> This design has not been built yet. Make one pivot, one tilt head and one screen mount, and load them with a real screen before ordering the full set.</li>
+        <li><b>Fit the M4 set screw in A11.</b> It sits in the groove of the rotation pin and is the only thing holding the screen on. Pull hard on the bracket to check it before you hang a screen.</li>
+        <li><b>VESA 100 only.</b> On a 75 mm pattern the screw heads would sit under the quick-release bracket.</li>
+        <li><b>Set the pivot friction.</b> Tighten the M8 pivots to 6–8 N·m, until each arm holds its screen. Tighten the tilt with a hex key to about 4 N·m; the knob alone will not hold 9 kg. The plastic pads wear and are replaceable.</li>
+        <li><b>Leave room behind the desk.</b> In two-screen mode the screens move 90 mm forward and the elbows go about 136 mm behind the desk edge.</li>
+        <li><b>Mind the load.</b> Do not stretch both side arms straight forward. Loads are hand calculations (sheet <i>Charge</i> in the bill of materials); the welds, the desk and long-term creep of the plastic pads were not checked, so have a qualified welder do the welding.</li>
       </ol>
     </div>
   </section>
@@ -174,7 +175,7 @@
 
 <footer class="foot">
   <div class="wrap">
-    <p>Designed in SolidCraft. The 3D view is generated from <code>STEP/Support_ecrans_assemblage.step</code>.</p>
+    <p>Designed in SolidCraft. The 3D view is generated from <code>v2/STEP/Support_ecrans_v2_assemblage.step</code>.</p>
   </div>
 </footer>
 </body>

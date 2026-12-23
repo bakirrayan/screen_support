@@ -19,16 +19,16 @@ const COMPONENT_LABEL = {
 // longest prefixes first
 const BODY_LABEL = [
   ['Patin_Contreplaque', 'Counter-plate pad'], ['Patin_Etau', 'Clamp pad'], ['Etau_haut', 'Clamp, upper jaw'],
-  ['Etau_bas', 'Clamp, lower jaw'], ['Vis_Serrage', 'Collar clamping screw'], ['Vis_QR', 'Quick-release thumbscrew'],
+  ['Etau_bas', 'Clamp, lower jaw'], ['Vis_Serrage', 'Collar clamping screw'], ['Vis_QR', 'Quick-release locking screw'],
   ['Vis', 'Clamp screw'], ['Mat', 'Mast tube'], ['Soudure', 'Mast foot gusset'], ['Collier_Haut', 'Mast collar, upper'],
   ['Collier_Bas', 'Mast collar, lower'], ['Axe_Mat', 'Arm pivot pin'], ['Axe_Coude', 'Elbow pin'], ['Axe_Tete', 'Head pivot pin'],
-  ['Axe_Incl', 'Tilt pin'], ['Axe_Rot', 'Rotation pin'], ['Rondelle', 'Friction washer'], ['Cache', 'Screw cap'],
+  ['Axe_Incl', 'Tilt pin'], ['Axe_Rot', 'Rotation pin'], ['Rondelle', 'Washer'], ['Cache', 'Screw cap'],
   ['Contreplaque', 'Counter plate'], ['Clip', 'Cable clip'], ['Bras', 'Arm tube'], ['Embout', 'Tube end cap'],
-  ['Bague', 'Bushing'], ['Patin', 'Friction pad'], ['Bouton', 'Thumb knob'], ['Tete', 'Head yoke'], ['Incl', 'Tilt block'],
+  ['Bague_Bras', 'Pivot sleeve, welded'], ['Bague_Tete', 'Pivot sleeve, pressed in'], ['Bague', 'Bushing'], ['Patin', 'Friction pad'], ['Bouton', 'Thumb knob'], ['Tete', 'Head yoke'], ['Incl', 'Tilt block'],
   ['VESA', 'VESA plate'], ['Ecran', '32" screen (reference, not in the kit)'], ['Support_QR', 'Quick-release bracket'],
 ];
 const MATERIAL_LABEL = {
-  steel: 'Steel, powder coat RAL 9016', zinc: 'Zinc-plated steel', black: 'Steel plate, black finish',
+  steel: 'Steel, powder coat RAL 9016', zinc: 'Bare or zinc-plated steel', black: 'Steel plate, black finish',
   nylon: '3D print, PA12', graphite: '3D print, PETG or TPU', screen: 'Screen',
 };
 const bodyLabel = (n) => (BODY_LABEL.find(([p]) => n.startsWith(p)) || [, n])[1];
@@ -120,7 +120,7 @@ const state = { swing: 0, elbow: 0, head: 0, tilt: 0, rot: 0, centre: 1 };
 const PRESETS = {
   row: { swing: 0, elbow: 0, head: 0, tilt: 0, rot: 0, centre: 1 },
   wrap: { swing: 9, elbow: 9, head: 8, tilt: 5, rot: 0, centre: 1 },
-  two: null, // solved from the arm geometry once the model is loaded
+  two: { swing: -26.7, elbow: 113.4, head: -86.7, tilt: 0, rot: 0, centre: 0 }, // the CAD study's two-screen pose
   portrait: { swing: 0, elbow: 0, head: 0, tilt: 0, rot: 90, centre: 1 },
 };
 
@@ -220,20 +220,6 @@ function build(root, axes) {
     face.raycast = () => {};
     m.add(face);
     screenParts.push(m);
-  }
-
-  // inverse kinematics for the two-screen layout: screens edge to edge, 90 mm forward
-  {
-    const a = axes, w = pickables.find((p) => p.name.startsWith('Ecran_D')).geometry.boundingBox.getSize(new THREE.Vector3()).x;
-    const B = [a.Axe_Mat_D.p[0], a.Axe_Mat_D.p[2]], E = [a.Axe_Coude_D.p[0], a.Axe_Coude_D.p[2]], H = [a.Axe_Tete_D.p[0], a.Axe_Tete_D.p[2]];
-    const L1 = Math.hypot(E[0] - B[0], E[1] - B[1]), L2 = Math.hypot(H[0] - E[0], H[1] - E[1]);
-    const T = [w / 2 + 0.004, H[1] + 0.09];
-    const dx = T[0] - B[0], dz = T[1] - B[1], D = Math.hypot(dx, dz);
-    const p1 = Math.atan2(dz, dx) - Math.acos((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D)); // elbow behind
-    const Ex = B[0] + L1 * Math.cos(p1), Ez = B[1] + L1 * Math.sin(p1);
-    const p2 = Math.atan2(T[1] - Ez, T[0] - Ex);
-    const r2d = THREE.MathUtils.radToDeg;
-    PRESETS.two = { swing: Math.round(r2d(p1)), elbow: Math.round(r2d(p2 - p1)), head: Math.round(-r2d(p2)), tilt: 0, rot: 0, centre: 0 };
   }
 
   // explode offsets, computed in the rest pose
@@ -482,8 +468,8 @@ const GROUPS = [
   { key: 'design', title: 'CAD design', what: 'The SolidCraft source and the whole package as one archive.', primary: true },
   { key: 'drawings', title: 'Drawings and bill of materials', what: 'Ten A3 sheets with every part dimensioned, plus the material, hardware, cut and print lists.', primary: true },
   { key: 'step', title: 'STEP assembly', what: 'The full assembly for any CAD tool or fabricator.', primary: true },
-  { key: 'dxf', title: 'Laser-cut profiles', what: 'Flat parts in mm. T01 and T02 are bent: their bend lines are on BEND layers, with bend tables in CSV.' },
-  { key: 'stl', title: '3D prints', what: 'One STL per part type, checked watertight. PA12, PETG or TPU.' },
+  { key: 'dxf', title: 'Laser-cut profiles', what: 'Flat parts in mm. T01 and T02 are bent: their bend lines are on BEND layers, with bend tables in CSV. T11 is two flats per hook, welded.' },
+  { key: 'stl', title: '3D prints', what: 'One STL per part type. PA12, PETG or TPU. P01 and P05 are steel parts now, so they have no STL.' },
 ];
 const fmtSize = (b) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} kB`);
 function prettify(name) {

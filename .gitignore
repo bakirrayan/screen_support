@@ -1,2 +1,4 @@
 _site/
 node_modules/
+*.sc.bak
+__pycache__/

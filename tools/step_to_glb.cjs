@@ -1,12 +1,40 @@
-// STEP -> GLB (Y-up, metres) + assembly.json (pivot axes). Usage: node convert.cjs in.step outDir
+// STEP -> GLB (Y-up, metres) + assembly.json (pivot axes). Usage: node step_to_glb.cjs in.step outDir
+// The STEP must be exported with every joint at 0: the viewer applies the joint angles itself.
 const fs = require('fs'), path = require('path');
 const [,, inFile, outDir] = process.argv;
 const txt = fs.readFileSync(inFile, 'latin1');
-const bodyNames = [...txt.matchAll(/MANIFOLD_SOLID_BREP\('([^']*)'/g)].map(m => m[1]);
+// Every named solid with the coordinates of its vertices. Meshes do not come back in file order,
+// so each mesh is paired with the solid whose vertices all lie on it.
+const ents = new Map([...txt.matchAll(/^#(\d+)\s*=\s*([\s\S]*?);\s*$/gm)].map(m => [m[1], m[2]]));
+const solids = [...ents].filter(([, t]) => t.startsWith('MANIFOLD_SOLID_BREP')).map(([id, t]) => {
+  const seen = new Set([id]), todo = [id], verts = [];
+  while (todo.length) {
+    const t_ = ents.get(todo.pop()) || '';
+    const refs = [...t_.matchAll(/#(\d+)/g)].map(m => m[1]);
+    if (t_.startsWith('VERTEX_POINT')) { verts.push(ents.get(refs[0]).match(/\(([^()]*)\)\s*\)$/)[1].split(',').map(Number)); continue; }
+    for (const r of refs) if (!seen.has(r)) { seen.add(r); todo.push(r); }
+  }
+  return { name: t.match(/'([^']*)'/)[1], verts };
+});
+const TOL = 0.02; // mm
+const liesOn = (verts, p) => verts.length > 0 && verts.every(v => {
+  for (let i = 0; i < p.length; i += 3) if (Math.abs(p[i]-v[0]) < TOL && Math.abs(p[i+1]-v[1]) < TOL && Math.abs(p[i+2]-v[2]) < TOL) return true;
+  return false;
+});
+function nameMeshes(meshes) {
+  const used = new Set();
+  return meshes.map((m, i) => {
+    const hits = solids.filter(s => liesOn(s.verts, m.attributes.position.array));
+    if (hits.length !== 1 || used.has(hits[0])) throw new Error(`mesh ${i}: ${hits.length} matching solids (${hits.map(h => h.name)}). Export the STEP with every joint at 0.`);
+    used.add(hits[0]);
+    return hits[0].name;
+  });
+}
 const cat = n =>
   /^Ecran/.test(n) ? 'screen' :
   /^(Vis|Axe)/.test(n) ? 'zinc' :
   /^VESA/.test(n) ? 'black' :
+  /^Bague_(Bras|Tete)/.test(n) || (/^Rondelle/.test(n) && !/_int\d$/.test(n)) ? 'zinc' : // steel sleeves P01, steel washers
   /^(Bague)/.test(n) ? 'nylon' :
   /^(Patin|Rondelle|Cache|Bouton|Clip|Embout)/.test(n) ? 'graphite' : 'steel';
 const MATS = { steel:[0.925,0.92,0.90,0.55,0.15], zinc:[0.62,0.64,0.66,0.35,0.9], black:[0.07,0.07,0.07,0.6,0.1], nylon:[0.86,0.85,0.82,0.75,0], graphite:[0.11,0.11,0.115,0.7,0], screen:[0.09,0.11,0.14,0.25,0.3] };
@@ -16,7 +44,8 @@ const tp = (x,y,z) => [x*0.001, z*0.001, -y*0.001];
 const tn = (x,y,z) => [x, z, -y];
 require('occt-import-js')().then(o => {
   const r = o.ReadStepFile(new Uint8Array(fs.readFileSync(inFile)), { linearUnit:'millimeter', linearDeflectionType:'bounding_box_ratio', linearDeflection:0.0005, angularDeflection:0.25 });
-  if (!r.success || r.meshes.length !== bodyNames.length) throw new Error('mesh/body count mismatch ' + r.meshes.length + ' vs ' + bodyNames.length);
+  if (!r.success || r.meshes.length !== solids.length) throw new Error('mesh/body count mismatch ' + r.meshes.length + ' vs ' + solids.length);
+  const bodyNames = nameMeshes(r.meshes);
   const comps = r.root.children[0].children;
   const chunks = []; let off = 0;
   const bufferViews = [], accessors = [], meshes = [], nodes = [];

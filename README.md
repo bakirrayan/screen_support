@@ -1,8 +1,12 @@
 # Support 3 écrans 32" — fabrication package
 
-Generated from `Support_ecrans.sc` (SolidCraft). The drawings and sheets are in French (shop language); this README is in English.
+> **Build version 2, in the [`v2/`](v2/) folder.** The first release (the files at the root of this repository) cannot be assembled: the clamp jaws overlap and nothing holds the screen on its rotation pin. Those files are kept for reference only. Start with [`v2/README_v2.md`](v2/README_v2.md).
+>
+> Version 2 has been checked in CAD and by hand calculation. It has not been built or load-tested yet.
 
-## Contents
+The drawings and sheets are in French (shop language); this README is in English.
+
+## Version 1 contents (reference only, do not build)
 
 | Path | What it is |
 |---|---|
@@ -19,21 +23,17 @@ Generated from `Support_ecrans.sc` (SolidCraft). The drawings and sheets are in 
 - **A01–A16**: steel / aluminium parts (laser, bending, welding, machining). Finish: powder coat RAL 9016.
 - **P01–P13**: 3D-printed parts (PA12 / PETG / TPU).
 - **T01–T14**: DXF laser files for the flat pieces of the A-parts.
+- In version 2, P01 (pivot sleeve) and P05 (washer) are steel parts, not prints.
 
-## Things to decide or check before fabrication
+## Before fabrication
 
-1. **Mounting**: clamp (desk 10–85 mm) or grommet (hole Ø12, plate A15). The Ø10.5 hole in A01 is used only by the grommet.
-2. **Thumbscrew M6 (QR)**: tap M6 in A13; A12 keeps its Ø6.5 clearance hole.
-3. **Rotation pin retention**: add a circlip groove on the Ø8 pin (DIN 6799), or a M5 screw in the pin end. This is not modelled.
-4. **VESA 75 screens**: add 4 × Ø5.5 on a 75 mm square on A12.
-5. **Pivot friction**: tighten the M8 pivots (6–8 N·m) until each arm holds the screen; nylon washers/pads are consumables.
-6. **2-screen mode** moves the screens 90 mm forward and the elbows go ~210 mm behind the desk edge: keep that clearance from the wall.
-7. Mast stress at the worst case (one 9 kg screen at 765 mm): about 22 MPa, so a safety factor of about 10 on S235 (sheet `Charge`).
+See [`v2/README_v2.md`](v2/README_v2.md): build notes, limits and what was not checked.
 
 ## Website (GitHub Pages)
 
-`site/` is a static page with an interactive three.js view of the assembly (real joints, pull-apart view, part picking) and download links to every file above. `.github/workflows/pages.yml` builds and deploys it on every push to `main` or `master`.
+`site/` is a static page with an interactive three.js view of the assembly (real joints, pull-apart view, part picking) and download links to every file in `v2/`. `.github/workflows/pages.yml` builds and deploys it on every push to `main` or `master`.
 
 - **First time**: on GitHub, open *Settings → Pages* and set *Source* to **GitHub Actions**. The site appears at `https://<user>.github.io/<repo>/`.
 - **Preview locally**: `node tools/build-site.mjs` then serve `_site/` (for example `python -m http.server -d _site`) and open http://localhost:8000. It must be served over http, not opened as a file.
-- **After changing the STEP**: regenerate the web model with `npm i occt-import-js@0.0.23` then `node tools/step_to_glb.cjs STEP/Support_ecrans_assemblage.step site/model`.
+- **After changing the STEP**: regenerate the web model with `npm i occt-import-js@0.0.23` then `node tools/step_to_glb.cjs v2/STEP/Support_ecrans_v2_assemblage.step site/model`. Export the STEP with every joint at 0.
+- **After changing the model or a DXF**: regenerate the drawings with `pip install build123d matplotlib pillow` then `python v2/tools/make_drawings.py`.
